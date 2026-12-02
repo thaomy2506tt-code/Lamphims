@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Xưởng Phim Stickman 9:16 - Đồ Đệ Của Ta Đều Là Đại Phản Phái</title>
+</head>
+<body style="margin:0;background:#05070d;color:#f8fafc;font-family:system-ui,sans-serif;">
+  <div id="boot-screen" style="text-align:center;padding:48px 16px;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+    <div style="font-size:18px;font-weight:800;color:#fbbf24;">🎬 XƯỞNG PHIM STICKMAN 9:16</div>
+    <div id="boot-msg" style="font-size:13px;color:#38bdf8;">Đang kết nối Google Sheet xưởng phim stickman...</div>
+    <button onclick="location.reload()" style="margin-top:8px;padding:8px 16px;border-radius:8px;border:1px solid #38bdf8;background:#1e293b;color:#fff;font-weight:700;">🔄 Tải Lại Nếu Mạng Chậm</button>
+  </div>
+  <script>
+    window.__DEFAULT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbw_k3TGmfT3GAjUXgVIkXQik6pikpxNx2rv7U1KgsigoTfYOh6dBeiZyGRhLZd1hdSl7A/exec";
+    (function() {
+      var url = window.__DEFAULT_WEBAPP_URL;
+      localStorage.setItem("STICKMAN_WEBAPP_URL", url);
+      window.__onRemoteCinema = function(res) {
+        var msg = document.getElementById("boot-msg");
+        if (!res || !res.code) {
+          if (msg) msg.textContent = "⚠️ Chưa đọc được code từ Sheet. Kiểm tra lại Apps Script!";
+          return;
+        }
+        var b = document.getElementById("boot-screen");
+        if (b) b.remove();
+        if (Array.isArray(res.panels) && res.panels.length > 0) {
+          window.__REMOTE_PANELS = res.panels;
+        }
+        try {
+          (new Function(res.code))();
+        } catch (err) {
+          document.body.innerHTML = "<div style='color:#fca5a5;padding:16px'>Lỗi chạy phim: " + err.message + "</div>";
+        }
+      };
+      var s = document.createElement("script");
+      s.src = url + "?callback=__onRemoteCinema&t=" + Date.now();
+      s.onerror = function() {
+        var msg = document.getElementById("boot-msg");
+        if (msg) msg.textContent = "⚠️ Lỗi mạng hoặc link Web App chưa mở quyền Anyone!";
+      };
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>
