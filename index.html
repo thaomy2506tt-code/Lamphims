@@ -5,13 +5,37 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>Xưởng Phim Stickman 9:16</title>
 </head>
-<body style="margin:0;background:#05070d;color:#38bdf8;font:bold 14px sans-serif;display:flex;align-items:center;justify-content:center;height:100vh">
-  <div id="bootMsg">⏳ Đang khởi động Rạp Chiếu từ Google Sheet...</div>
+<body style="margin:0;background:#05070d;color:#38bdf8;font:bold 14px sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;text-align:center">
+  <div id="bootMsg">⏳ Đang kết nối Rạp Chiếu từ Google Sheet...</div>
   <script>
+    var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwvDhpQ-15K1o2jnxJ1LvNz1VsuntN25jvvu2SrJE57wz2Af-nf5zpkKJ0DTAbA76Yqng/exec';
+    var done = false;
+    window.__bootCinema = function(data) {
+      done = true;
+      var msg = document.getElementById('bootMsg');
+      if (!data || !data.ok) {
+        if (msg) msg.textContent = (data && data.error) ? data.error : '⚠️ Dữ liệu Sheet trả về trống!';
+        return;
+      }
+      window.__REMOTE_PANELS = data.panels || [];
+      window.__DEFAULT_WEBAPP_URL = WEBAPP_URL;
+      if (msg) msg.remove();
+      var run = document.createElement('script');
+      run.textContent = data.code || '';
+      document.body.appendChild(run);
+    };
+    setTimeout(function() {
+      if (!done) {
+        var msg = document.getElementById('bootMsg');
+        if (msg) msg.innerHTML = '⚠️ Quá 12 giây chưa nhận được phản hồi từ Google Sheet.<br><br>1. Kiểm tra link /exec trong index.html<br>2. Đảm bảo Apps Script đã chọn quyền: <b>Bất kỳ ai (Anyone)</b>';
+      }
+    }, 12000);
     var s = document.createElement('script');
-    s.src = 'https://script.google.com/macros/s/AKfycbw_k3TGmfT3GAjUXgVIkXQik6pikpxNx2rv7U1KgsigoTfYOh6dBeiZyGRhLZd1hdSl7A/exec?t=' + Date.now();
+    s.src = WEBAPP_URL + (WEBAPP_URL.indexOf('?') >= 0 ? '&' : '?') + 'callback=__bootCinema&t=' + Date.now();
     s.onerror = function() {
-      document.getElementById('bootMsg').textContent = '⚠️ Không tải được mã từ Apps Script. Hãy kiểm tra lại quyền truy cập Web App!';
+      done = true;
+      var msg = document.getElementById('bootMsg');
+      if (msg) msg.textContent = '⚠️ Không tải được link Web App! Hãy kiểm tra lại đường link /exec hoặc mạng.';
     };
     document.body.appendChild(s);
   </script>
